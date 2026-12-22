@@ -29,6 +29,12 @@ spec:
           ports:
             - containerPort: {{ .Values.containerPort }}
 
+          envFrom:
+            - configMapRef:
+                name: {{ .Values.config.name }}
+            - configMapRef:
+                name: aiassistance-config
+
           env:
             - name: JAVA_TOOL_OPTIONS
               value: {{ .Values.javaToolOptions | quote }}
@@ -36,34 +42,6 @@ spec:
               value: {{ .Values.logFormat | quote }}
             - name: LOGGING_STRUCTURED_JSON_RENAME_LEVEL
               value: severity
-
-            - name: KAFKA_BOOTSTRAP_SERVERS
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ .Values.config.name }}
-                  key: {{ .Values.kafkaBootstrapServersKey }}
-
-            {{- range $key := list "MAIL_PORT" "MAIL_SMTP_AUTH" "MAIL_SMTP_STARTTLS" "MAIL_ENABLED" }}
-            - name: {{ $key }}
-              valueFrom:
-                configMapKeyRef:
-                  name: aiassistance-config
-                  key: {{ $key }}
-            {{- end }}
-
-            - name: ATT_AI_ANALYSIS_HISTORYMONTHS
-              valueFrom:
-                configMapKeyRef:
-                  name: aiassistance-config
-                  key: ATT_AI_ANALYSIS_HISTORYMONTHS
-
-            {{- range $key := list "ATT_AI_LLM_PROVIDER" "ATT_AI_LLM_MODEL" "ATT_AI_LLM_MAXTOKENS" "ATT_AI_LLM_TIMEOUTSECONDS" "ATT_AI_LLM_MAXRETRIES" }}
-            - name: {{ $key }}
-              valueFrom:
-                configMapKeyRef:
-                  name: aiassistance-config
-                  key: {{ $key }}
-            {{- end }}
 
             {{- range $env, $key := dict "MAIL_HOST" .Values.mail.hostKey "MAIL_FROM" .Values.mail.fromKey "MAIL_USERNAME" .Values.mail.usernameKey "MAIL_PASSWORD" .Values.mail.passwordKey }}
             - name: {{ $env }}

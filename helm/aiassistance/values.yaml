@@ -14,8 +14,6 @@ config:
 secret:
   name: attendance-secrets
 
-kafkaBootstrapServersKey: KAFKA_BOOTSTRAP_SERVERS
-
 mail:
   port: "587"
   smtpAuth: "true"
